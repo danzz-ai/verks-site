@@ -2066,7 +2066,7 @@
     applySwaps();
     var sw = document.getElementById("searchWrap"); if(sw) sw.hidden = true;
     paintTop(); paintLaunches();
-    refreshLive();
+    refreshLive(true);
     if(typeof paintAccount === "function" && typeof account !== "undefined" && account){ paintAccount(); fetchBalance(); }
   }
 
@@ -2105,15 +2105,60 @@
   var sortKey = "volume";
   var fetching = false;
 
-  function getJSON(url){
-    return fetch(url, { headers:{ "Accept":"application/json" } }).then(function(r){
+  var FETCH_TIMEOUT_MS = 8000;
+  function getJSON(url, outerSignal){
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, FETCH_TIMEOUT_MS);
+    var onOuterAbort = function(){ ctrl.abort(); };
+    if(outerSignal){
+      if(outerSignal.aborted) ctrl.abort();
+      else outerSignal.addEventListener("abort", onOuterAbort);
+    }
+    return fetch(url, { headers:{ "Accept":"application/json" }, signal: ctrl.signal }).then(function(r){
       if(!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
+    }).then(function(j){
+      clearTimeout(timer);
+      if(outerSignal) outerSignal.removeEventListener("abort", onOuterAbort);
+      return j;
+    }, function(e){
+      clearTimeout(timer);
+      if(outerSignal) outerSignal.removeEventListener("abort", onOuterAbort);
+      throw e;
     });
   }
-  function fetchTop(){
+  /* Same-origin proxy first (built on Vercel): GET /api/markets?mode=pons|montra
+     returns { mode, top:[{name,sym,img,price,chg,vol,liq,mcap}],
+               launches:[{name,sym,img,addr,at}] } with `at` in epoch ms.
+     One in-flight proxy request per mode is shared by fetchTop/fetchLaunches;
+     any proxy failure falls back to the direct API calls below. */
+  var proxyFlights = {};
+  function fetchProxy(m, sig){
+    if(proxyFlights[m]) return proxyFlights[m];
+    var p = getJSON("/api/markets?mode=" + m, sig).then(function(j){
+      if(!j || !Array.isArray(j.top) || !Array.isArray(j.launches)) throw new Error("Bad proxy response");
+      return j;
+    });
+    proxyFlights[m] = p;
+    var clear = function(){ if(proxyFlights[m] === p) delete proxyFlights[m]; };
+    p.then(clear, clear);
+    return p;
+  }
+  function fetchTop(sig){
+    var m = mode;
+    return fetchProxy(m, sig).then(function(j){
+      return j.top.map(function(t){
+        return { name:t.name || "?", sym:t.sym || "?", img:t.img || null,
+          price:num(t.price), chg:num(t.chg), vol:num(t.vol), liq:num(t.liq), mcap:num(t.mcap) };
+      });
+    }).catch(function(){
+      if(sig && sig.aborted) throw new Error("aborted");
+      return fetchTopDirect(sig);
+    });
+  }
+  function fetchTopDirect(sig){
     if(mode === "pons"){
-      return getJSON("https://api.geckoterminal.com/api/v2/networks/robinhood/trending_pools?include=base_token").then(function(j){
+      return getJSON("https://api.geckoterminal.com/api/v2/networks/robinhood/trending_pools?include=base_token", sig).then(function(j){
         var inc = {};
         (j.included || []).forEach(function(t){ if(t.type === "token") inc[t.id] = t.attributes; });
         return (j.data || []).map(function(p){
@@ -2131,7 +2176,7 @@
         });
       });
     }
-    return getJSON("https://api.montramarkets.xyz/api/tokens?limit=20").then(function(j){
+    return getJSON("https://api.montramarkets.xyz/api/tokens?limit=20", sig).then(function(j){
       return (j.tokens || []).map(function(t){
         return { name:t.name || "?", sym:t.symbol || "?", img:t.imageUrl || null,
           price:num(t.priceUsd), chg:num(t.change24hPct), vol:num(t.volume24hUsd),
@@ -2139,16 +2184,28 @@
       });
     });
   }
-  function fetchLaunches(){
+  function fetchLaunches(sig){
+    var m = mode;
+    return fetchProxy(m, sig).then(function(j){
+      return j.launches.map(function(t){
+        return { name:t.name || "?", sym:t.sym || "?", img:t.img || null,
+          addr:t.addr || "", at:num(t.at) };
+      });
+    }).catch(function(){
+      if(sig && sig.aborted) throw new Error("aborted");
+      return fetchLaunchesDirect(sig);
+    });
+  }
+  function fetchLaunchesDirect(sig){
     if(mode === "pons"){
-      return getJSON("https://www.ponsvolumebot.com/api/v1/launches?limit=10").then(function(j){
+      return getJSON("https://www.ponsvolumebot.com/api/v1/launches?limit=10", sig).then(function(j){
         return (j.items || []).map(function(t){
           return { name:t.name || "?", sym:t.symbol || "?", img:t.logo || null,
             addr:t.token || "", at:t.at ? Date.parse(t.at) : null };
         });
       });
     }
-    return getJSON("https://api.montramarkets.xyz/api/tokens?limit=30").then(function(j){
+    return getJSON("https://api.montramarkets.xyz/api/tokens?limit=30", sig).then(function(j){
       var arr = (j.tokens || []).slice().sort(function(a, b){ return (b.launchedAt || 0) - (a.launchedAt || 0); }).slice(0, 10);
       return arr.map(function(t){
         return { name:t.name || "?", sym:t.symbol || "?", img:t.imageUrl || null,
@@ -2229,19 +2286,27 @@
       list.innerHTML = "";
     }
   }
-  function refreshLive(){
-    if(fetching) return;
+  var liveCtrl = null;
+  function refreshLive(force){
+    if(fetching){
+      if(!force) return;
+      if(liveCtrl) liveCtrl.abort();
+    }
     fetching = true;
+    var ctrl = new AbortController();
+    liveCtrl = ctrl;
+    var sig = ctrl.signal;
     var m = mode, c = liveCache[m];
-    var p1 = fetchTop().then(function(rows){
-      if(mode === m){ c.top = rows; c.topAt = Date.now(); c.topErr = false; }
-    }).catch(function(){ if(mode === m) c.topErr = true; });
-    var p2 = fetchLaunches().then(function(rows){
-      if(mode === m){ c.launches = rows; c.launchAt = Date.now(); c.launchErr = false; }
-    }).catch(function(){ if(mode === m) c.launchErr = true; });
+    var p1 = fetchTop(sig).then(function(rows){
+      if(liveCtrl === ctrl && mode === m){ c.top = rows; c.topAt = Date.now(); c.topErr = false; }
+    }).catch(function(){ if(liveCtrl === ctrl && mode === m && !sig.aborted) c.topErr = true; });
+    var p2 = fetchLaunches(sig).then(function(rows){
+      if(liveCtrl === ctrl && mode === m){ c.launches = rows; c.launchAt = Date.now(); c.launchErr = false; }
+    }).catch(function(){ if(liveCtrl === ctrl && mode === m && !sig.aborted) c.launchErr = true; });
     Promise.all([p1, p2]).then(function(){
-      fetching = false;
-      if(mode === m){ paintTop(); paintLaunches(); }
+      if(liveCtrl === ctrl && mode === m){ paintTop(); paintLaunches(); }
+    }).finally(function(){
+      if(liveCtrl === ctrl){ fetching = false; liveCtrl = null; }
     });
     paintTop(); paintLaunches();
   }
@@ -2310,8 +2375,8 @@
       paintTop();
     });
   });
-  document.getElementById("moversRefresh").addEventListener("click", refreshLive);
-  document.getElementById("mktRefresh").addEventListener("click", refreshLive);
+  document.getElementById("moversRefresh").addEventListener("click", function(){ refreshLive(true); });
+  document.getElementById("mktRefresh").addEventListener("click", function(){ refreshLive(true); });
   document.querySelectorAll("[data-setmode]").forEach(function(b){
     b.addEventListener("click", function(){ setMode(b.getAttribute("data-setmode")); });
   });
