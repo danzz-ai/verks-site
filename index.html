@@ -2400,11 +2400,11 @@
     toolsBtn.setAttribute("aria-expanded", open ? "true" : "false");
   });
 
-  var mode = "Research", memoryOn = true;
+  var chatMode = "Research", memoryOn = true;
   document.querySelectorAll(".modes button").forEach(function(b){
     b.addEventListener("click", function(){
       document.querySelectorAll(".modes button").forEach(function(x){ x.classList.remove("active"); });
-      b.classList.add("active"); mode = b.getAttribute("data-mode");
+      b.classList.add("active"); chatMode = b.getAttribute("data-mode");
     });
   });
   var memSwitch = document.getElementById("memSwitch"), memNote = document.getElementById("memNote");
@@ -2434,7 +2434,7 @@
   }
   function addBot(lines){
     var d = document.createElement("div"); d.className = "msg bot";
-    var who = document.createElement("span"); who.className = "who"; who.textContent = "VERKS · " + mode.toUpperCase() + (memoryOn ? " · MEMORY ON" : " · MEMORY OFF");
+    var who = document.createElement("span"); who.className = "who"; who.textContent = "VERKS · " + chatMode.toUpperCase() + (memoryOn ? " · MEMORY ON" : " · MEMORY OFF");
     d.appendChild(who);
     lines.forEach(function(ln){
       var p = document.createElement("div"); p.className = "ln"; p.innerHTML = ln; d.appendChild(p);
