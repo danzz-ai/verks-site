@@ -1036,7 +1036,7 @@
       <div class="split">
         <div class="panel reveal">
           <ol class="steps">
-            <li><b>Describe your token</b><span class="swap" data-pons="“Deploy a token called Verks Gold, symbol VGLD, 1 billion supply, on Pons.” The agent drafts the full launch parameters for review." data-montra="“Deploy a token called Verks Gold, symbol VGLD, 1 billion supply, on Montra.” The agent drafts the full launch parameters for review — factory 0x38d3…cd15, configId 1.">“Deploy a token called Verks Gold, symbol VGLD, 1 billion supply, on Pons.” The agent drafts the full launch parameters for review.</span></li>
+            <li><b>Describe your token</b><span class="swap" data-pons="“Deploy a token called Verks Gold, symbol VGLD, 1 billion supply, on Pons.” The agent drafts the full launch parameters for review." data-montra="“Deploy a token called Verks Gold, symbol VGLD, 1 billion supply, on Montra.” The agent drafts the full launch parameters for review — factory 0x38d3…cd15, launchWith.">“Deploy a token called Verks Gold, symbol VGLD, 1 billion supply, on Pons.” The agent drafts the full launch parameters for review.</span></li>
             <li><b>Pass the Shield</b><span>Your own launch is scanned with the same checks as any other token, so holders see a clean safety report from day one.</span></li>
             <li><b>Approve &amp; launch</b><span class="swap" data-pons="Confirm in your wallet. Pons creates the pool on Robinhood Chain and your agent posts the live contract back into the chat." data-montra="Confirm in your wallet. Montra creates the pool on Elysium and your agent posts the live contract back into the chat.">Confirm in your wallet. Pons creates the pool on Robinhood Chain and your agent posts the live contract back into the chat.</span></li>
             <li><b>Let the agent work it</b><span>Schedule liquidity checks, holder updates and vault sweeps for the token you just launched.</span></li>
@@ -1439,7 +1439,7 @@
               <div class="kick">Launch</div>
               <h3 class="swap" data-pons="Pons launch sniper" data-montra="Montra launch sniper">Pons launch sniper</h3>
               <p class="swap" data-pons="Watches for new Pons launches matching your filters and prepares a buy for your approval — never buys unsigned." data-montra="Watches for new Montra launches matching your filters and prepares a buy for your approval — never buys unsigned.">Watches for new Pons launches matching your filters and prepares a buy for your approval — never buys unsigned.</p>
-              <p style="margin-top:14px"><button class="btn btn-gold btn-sm" type="button" data-template-prompt="Create a Pons launch sniper agent that watches new launches and prepares buys for my approval" data-tpl-pons="Create a Pons launch sniper agent that watches new launches and prepares buys for my approval" data-tpl-montra="Create a Montra launch sniper agent that watches new launches from the Montra factory 0x38d3ef3a06d18fa3286fb5deafe611be725fcd15 (configId 1) and prepares buys for my approval">Use template</button></p>
+              <p style="margin-top:14px"><button class="btn btn-gold btn-sm" type="button" data-template-prompt="Create a Pons launch sniper agent that watches new launches and prepares buys for my approval" data-tpl-pons="Create a Pons launch sniper agent that watches new launches and prepares buys for my approval" data-tpl-montra="Create a Montra launch sniper agent that watches new launches from the Montra factory 0x38d3ef3a06d18fa3286fb5deafe611be725fcd15 (launchWith) and prepares buys for my approval">Use template</button></p>
             </article>
             <article class="card">
               <div class="kick">Vault</div>
@@ -2458,7 +2458,7 @@
         'draft&nbsp;&nbsp;&nbsp;<span class="ok">parameters ready for review</span>',
         'shield&nbsp;&nbsp;<span class="ok">✓ pre-checks passed</span>'
       ];
-      if(mode === "montra") dl.push('factory&nbsp;<span class="ok">0x38d3ef3a06d18fa3286fb5deafe611be725fcd15 · configId 1</span>');
+      if(mode === "montra") dl.push('factory&nbsp;<span class="ok">0x38d3ef3a06d18fa3286fb5deafe611be725fcd15 · launchWith</span>');
       dl.push('next&nbsp;&nbsp;&nbsp;approve it in your wallet and it settles on ' + M().chainName);
       return dl;
     }
