@@ -103,6 +103,10 @@
   .hero-cta{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:26px}
   .hero-meta{display:flex; gap:22px; flex-wrap:wrap; font-size:.88rem; color:var(--muted)}
   .hero-meta b{display:block; font-family:"Cinzel",serif; font-size:1.25rem; color:var(--ink)}
+  .ca-pill{display:flex; align-items:center; gap:10px; flex-wrap:wrap; width:fit-content; max-width:100%; border:1px solid var(--line); background:var(--surface); border-radius:24px; padding:7px 7px 7px 16px; margin:-10px 0 26px; font-size:.85rem}
+  .ca-pill b{white-space:nowrap}
+  .ca-addr{font-family:"JetBrains Mono",monospace; font-size:.76rem; color:var(--muted); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ca-pill .btn{padding:8px 16px; min-height:36px; font-size:.82rem; flex:0 0 auto}
   .rise{opacity:0; transform:translateY(16px); animation:rise .7s ease forwards}
   .rise.d1{animation-delay:.08s}.rise.d2{animation-delay:.16s}.rise.d3{animation-delay:.24s}.rise.d4{animation-delay:.34s}
   @keyframes rise{to{opacity:1; transform:none}}
@@ -578,6 +582,9 @@
 #appView .livetag.stale i{background:var(--amber); animation:none}
 #appView .livetag.off{color:var(--red); border-color:color-mix(in srgb, var(--red) 45%, var(--line))}
 #appView .livetag.off i{background:var(--red); animation:none}
+#appView .ca-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+#appView .ca-row code{font-family:"JetBrains Mono",monospace; font-size:.82rem; color:var(--gold2); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 220px}
+#appView .ca-row .btn{flex:0 0 auto}
 #appView .mkt-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
 #appView .mkt-head h3{margin:0}
 #appView .mkt-meta{font-family:"JetBrains Mono",monospace; font-size:.76rem; color:var(--muted); margin:8px 0 0}
@@ -648,6 +655,12 @@
           <div class="hero-cta rise d3">
             <a class="btn btn-gold" href="#/app">Launch App →</a>
             <a class="btn btn-ghost swap" href="#deploy" data-pons="Deploy on Pons" data-montra="Deploy on Montra">Deploy on Pons</a>
+          </div>
+          <div class="ca-pill rise d3">
+            <span class="dot" aria-hidden="true"></span>
+            <b>$VERKS · Pons</b>
+            <code class="ca-addr" id="heroCa">0xd3c547a35b8973efeec0058d869eb29a984c3afc</code>
+            <button class="btn btn-gold btn-sm" type="button" data-copy="heroCa" aria-label="Copy the $VERKS contract address">Copy CA</button>
           </div>
           <div class="hero-meta rise d4">
             <div><b>15</b>MCP tools</div>
@@ -1611,6 +1624,10 @@
             <span class="livetag" style="margin-left:0"><i></i>LIVE</span>
           </div>
           <p style="margin-top:10px">$VERKS is live on Pons, on Robinhood Chain.</p>
+          <div class="ca-row">
+            <code id="appCa">0xd3c547a35b8973efeec0058d869eb29a984c3afc</code>
+            <button class="btn btn-gold btn-sm" type="button" data-copy="appCa" aria-label="Copy the $VERKS contract address">Copy CA</button>
+          </div>
           <p style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="#staking">See staking on the home page</a></p>
         </article>
         <div data-signin>
